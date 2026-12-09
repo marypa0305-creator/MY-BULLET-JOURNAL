@@ -1,0 +1,151 @@
+/* =========================================================
+   TIPOGRAFÍAS BULLET JOURNAL AESTHETIC
+   ========================================================= */
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+/* =========================================================
+   PAPEL PUNTEADO (DOT GRID) ESTILO BULLET JOURNAL
+   ========================================================= */
+.bujo-paper {
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 20px 20px;
+  color: var(--text-main);
+}
+
+/* =========================================================
+   PALETAS ESTACIONALES AESTHETIC
+   ========================================================= */
+
+/* 1. PRIMAVERA: Jardines llenos de flores, salvia y pétalos */
+body.theme-primavera {
+  --bg-paper: #faf8f5;
+  --dot-color: #d5cfc7;
+  --text-main: #2d362e;
+  --card-bg: rgba(255, 253, 250, 0.92);
+  --card-border: #dce3d8;
+  --header-bg: rgba(250, 248, 245, 0.88);
+  --accent: #52796f;
+  --accent-text: #ffffff;
+  --pill-bg: #eef4ed;
+  --pill-text: #3a5a40;
+  --tape-color: rgba(232, 180, 184, 0.45);
+}
+
+/* 2. VERANO: Playa, arena cálida, mar turquesa, relax y aventura */
+body.theme-verano {
+  --bg-paper: #fdfaf3;
+  --dot-color: #dfd3be;
+  --text-main: #263842;
+  --card-bg: rgba(255, 254, 250, 0.93);
+  --card-border: #e3d8c3;
+  --header-bg: rgba(253, 250, 243, 0.88);
+  --accent: #0077b6;
+  --accent-text: #ffffff;
+  --pill-bg: #e0f4f8;
+  --pill-text: #005f73;
+  --tape-color: rgba(244, 162, 97, 0.42);
+}
+
+/* 3. OTOÑO: Hojas secas, terracota, café y misterio */
+body.theme-otono {
+  --bg-paper: #f7f2eb;
+  --dot-color: #d6c5b3;
+  --text-main: #3b2c24;
+  --card-bg: rgba(253, 249, 243, 0.93);
+  --card-border: #e2d1be;
+  --header-bg: rgba(247, 242, 235, 0.88);
+  --accent: #9c4a2b;
+  --accent-text: #ffffff;
+  --pill-bg: #f5e6dc;
+  --pill-text: #7f391e;
+  --tape-color: rgba(188, 108, 37, 0.38);
+}
+
+/* 4. INVIERNO: Nieve minimalista, bosque pino y noche serena */
+body.theme-invierno {
+  --bg-paper: #f4f7f9;
+  --dot-color: #cbd5e1;
+  --text-main: #1e293b;
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --card-border: #d8e2eb;
+  --header-bg: rgba(244, 247, 249, 0.88);
+  --accent: #334155;
+  --accent-text: #ffffff;
+  --pill-bg: #e2e8f0;
+  --pill-text: #1e293b;
+  --tape-color: rgba(148, 163, 184, 0.42);
+}
+
+/* Componentes adaptables al tema */
+.bujo-header {
+  background-color: var(--header-bg);
+  border-color: var(--card-border);
+}
+
+.bujo-card {
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+}
+
+.bujo-pill {
+  background-color: var(--pill-bg);
+  color: var(--pill-text);
+  border-color: var(--card-border);
+}
+
+.bujo-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+.bujo-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Efecto Washi Tape decorativo en tarjetas especiales */
+.washi-tape::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 85px;
+  height: 18px;
+  background-color: var(--tape-color);
+  border-radius: 2px;
+}
+
+/* Animaciones de tarjetas y alertas */
+.task-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.12);
+}
+
+@keyframes pulse-border {
+  0%, 100% { border-color: #ef4444; }
+  50% { border-color: #fca5a5; }
+}
+.alerta-retraso {
+  animation: pulse-border 2s infinite;
+}
+
+.progress-fill {
+  transition: width 0.35s ease-in-out;
+}
+
+.calendar-day {
+  min-height: 115px;
+}
