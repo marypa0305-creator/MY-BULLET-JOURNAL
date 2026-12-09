@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuJo Studio • Proyectos, Estaciones & Relatos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías estilo Bullet Journal (Manuscrita elegante + Serif editorial + Sans limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-primavera bujo-paper antialiased transition-colors duration-500">
+
+  <!-- BARRA SUPERIOR ESTILO BULLET JOURNAL -->
+  <header class="bujo-header border-b px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div id="season-icon" class="w-10 h-10 rounded-full flex items-center justify-center text-xl shadow-sm border bujo-card">
+        🌸
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-serif-editorial text-2xl font-bold tracking-tight leading-none">Mi Bullet Journal</h1>
+          <span id="season-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bujo-pill">Primavera Botánica</span>
+        </div>
+        <p class="font-handwriting text-base opacity-80 leading-tight mt-0.5">Proyectos, dependencias, música & relatos de terror</p>
+      </div>
+    </div>
+
+    <!-- Controles Estacionales, Música y Navegación -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Selector de Estación / Temática -->
+      <div class="flex items-center gap-1 bujo-card border rounded-full px-2 py-1 text-xs">
+        <button onclick="cambiarEstacion('primavera')" id="btn-est-primavera" title="Primavera: Jardines y Flores" class="px-2 py-1 rounded-full transition">🌸 Primavera</button>
+        <button onclick="cambiarEstacion('verano')" id="btn-est-verano" title="Verano: Playa, Arena y Aventura" class="px-2 py-1 rounded-full transition">🏖️ Verano</button>
+        <button onclick="cambiarEstacion('otono')" id="btn-est-otono" title="Otoño: Hojas y Misterio" class="px-2 py-1 rounded-full transition">🍂 Otoño</button>
+        <button onclick="cambiarEstacion('invierno')" id="btn-est-invierno" title="Invierno: Nieve y Calma" class="px-2 py-1 rounded-full transition">❄️ Invierno</button>
+      </div>
+
+      <!-- Reproductor de Música Ambiental Estacional -->
+      <button onclick="toggleMusica()" id="btn-musica" class="bujo-card border hover:opacity-90 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition">
+        <span id="musica-icono">🎵</span>
+        <span id="musica-texto">Música Ambiental</span>
+      </button>
+
+      <!-- Selector de Vistas -->
+      <div class="bujo-card border p-1 rounded-xl flex text-xs font-semibold">
+        <button onclick="cambiarVista('dia')" id="btn-vista-dia" class="px-3 py-1.5 rounded-lg transition">Día</button>
+        <button onclick="cambiarVista('semana')" id="btn-vista-semana" class="px-3 py-1.5 rounded-lg transition">Semana</button>
+        <button onclick="cambiarVista('mes')" id="btn-vista-mes" class="px-3 py-1.5 rounded-lg transition">Mensual</button>
+        <button onclick="cambiarVista('lista')" id="btn-vista-lista" class="px-3 py-1.5 rounded-lg transition">Matriz</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE GESTIÓN: USUARIOS/LÍDERES, PROYECTOS Y TAREAS -->
+  <section class="max-w-7xl mx-auto px-5 pt-5 space-y-4">
+    <div class="bujo-card border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <!-- Filtros por Líder y Proyecto -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Vista por Líder / Usuario</label>
+          <select id="filtro-lider" onchange="renderizar()" class="text-xs border rounded-lg px-2.5 py-1.5 bg-white/80 font-semibold mt-0.5">
+            <option value="TODOS">Todos los Líderes</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider opacity-60">Proyecto</label>
+          <select id="filtro-proyecto" onchange="renderizar()" class="text-xs border rounded-lg px-2.5 py-1.5 bg-white/80 font-semibold mt-0.5">
+            <option value="TODOS">Todos los proyectos</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none pt-3">
+          <input type="checkbox" id="mostrar-congeladas" onchange="renderizar()" class="rounded">
+          <span>Ver congeladas (Baja)</span>
+        </label>
+      </div>
+
+      <!-- Botones de Acción Principal -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copiarReporteLider()" id="btn-copiar-reporte" class="hidden bujo-pill border text-xs font-semibold px-3 py-2 rounded-xl hover:opacity-85 transition">
+          📋 Copiar Resumen para Líder
+        </button>
+
+        <button onclick="abrirModalUsuarios()" class="bujo-card border hover:bg-black/5 text-xs font-semibold px-3 py-2 rounded-xl transition">
+          👤 Líderes / Usuarios
+        </button>
+
+        <button onclick="abrirModalProyectos()" class="bujo-card border hover:bg-black/5 text-xs font-semibold px-3 py-2 rounded-xl transition">
+          📁 Proyectos (Alta/Baja)
+        </button>
+
+        <button onclick="abrirModalNuevaTarea()" class="bujo-btn-primary text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+          + Nueva Tarea
+        </button>
+
+        <button onclick="exportarJSON()" title="Exportar JSON" class="bujo-card border hover:bg-black/5 text-xs px-2.5 py-2 rounded-xl">⬇️</button>
+        <label title="Importar JSON" class="bujo-card border hover:bg-black/5 text-xs px-2.5 py-2 rounded-xl cursor-pointer">
+          ⬆️
+          <input type="file" id="import-json" accept=".json" class="hidden" onchange="importarJSON(event)">
+        </label>
+      </div>
+    </div>
+
+    <!-- Banner Ejecutivo cuando se filtra por un Líder específico -->
+    <div id="banner-lider" class="hidden bujo-card border-2 rounded-2xl p-4 shadow-sm">
+      <!-- Se llena dinámicamente con lo hecho y lo que falta para ese líder -->
+    </div>
+
+    <!-- KPIs Estilo Stickers de Bullet Journal -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="kpi-container"></div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL: TABLERO + RINCÓN DE RELATOS DE TERROR -->
+  <main class="max-w-7xl mx-auto px-5 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Columna Principal (3/4): Vistas del Tablero -->
+    <div id="tablero-contenido" class="lg:col-span-3 space-y-6"></div>
+
+    <!-- Columna Lateral (1/4): Relatos de Terror Estacionales + Notas BuJo -->
+    <aside class="space-y-5">
+      <!-- Tarjeta de Relato Corto de Terror -->
+      <div class="bujo-card border rounded-2xl p-5 shadow-sm relative overflow-hidden washi-tape">
+        <div class="flex items-center justify-between mb-2 pt-1">
+          <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">🕯️ Relato de Terror</span>
+          <button onclick="siguienteRelato()" class="text-[11px] underline font-semibold hover:opacity-75">Otro relato →</button>
+        </div>
+        <h3 id="relato-titulo" class="font-serif-editorial text-xl font-bold leading-snug mb-2"></h3>
+        <p id="relato-texto" class="text-xs leading-relaxed opacity-90 whitespace-pre-line font-normal"></p>
+        <div class="mt-3 pt-2 border-t border-black/10 flex justify-between items-center text-[11px] opacity-65">
+          <span id="relato-ambientacion"></span>
+          <span class="font-handwriting text-sm">Lectura breve</span>
+        </div>
+      </div>
+
+      <!-- Mini Guía de Ambiente Estacional -->
+      <div class="bujo-card border rounded-2xl p-4 shadow-sm space-y-2">
+        <h4 class="font-handwriting text-xl font-bold">✨ Mood de la Estación</h4>
+        <p id="mood-descripcion" class="text-xs leading-relaxed opacity-85"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: GESTIÓN DE USUARIOS / LÍDERES                    -->
+  <!-- ========================================================= -->
+  <div id="modal-usuarios" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="font-serif-editorial text-2xl font-bold text-slate-900">Usuarios & Líderes</h2>
+          <p class="text-xs text-slate-500">Da de alta a tus líderes para asignarles proyectos y filtrar sus avances.</p>
+        </div>
+        <button onclick="cerrarModalUsuarios()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">×</button>
+      </div>
+
+      <form onsubmit="crearUsuario(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+        <input type="text" id="nuevo-usuario-nombre" required placeholder="Nombre (ej. Rui)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+        <input type="text" id="nuevo-usuario-rol" required placeholder="Rol (ej. Líder Automatización)" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl">
+          + Dar de Alta
+        </button>
+      </form>
+
+      <div id="lista-usuarios-modal" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GESTIÓN DE PROYECTOS (ALTA / BAJA + LÍDER)       -->
+  <!-- ========================================================= -->
+  <div id="modal-proyectos" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="font-serif-editorial text-2xl font-bold text-slate-900">Proyectos (Alta y Baja)</h2>
+          <p class="text-xs text-slate-500">Asigna un líder a cada proyecto. Al dar de baja, se conserva lo completado.</p>
+        </div>
+        <button onclick="cerrarModalProyectos()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">×</button>
+      </div>
+
+      <form onsubmit="crearProyecto(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
+        <input type="text" id="nuevo-proyecto-nombre" required placeholder="Nombre del proyecto..." class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
+        <select id="nuevo-proyecto-lider" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+          <option value="">-- Sin Líder Asignado --</option>
+        </select>
+        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+          Dar de Alta
+        </button>
+      </form>
+
+      <div id="lista-proyectos-modal" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: CREAR / EDITAR TAREA Y SUS PASOS                 -->
+  <!-- ========================================================= -->
+  <div id="modal-tarea" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h2 id="modal-titulo" class="font-serif-editorial text-2xl font-bold text-slate-900">Nueva Tarea</h2>
+        <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">×</button>
+      </div>
+
+      <form id="form-tarea" onsubmit="guardarTarea(event)" class="space-y-4">
+        <input type="hidden" id="tarea-id">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Proyecto</label>
+            <select id="tarea-proyecto" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Ejecutor / Responsable</label>
+            <input type="text" id="tarea-responsable" placeholder="Ej. Marycruz / Ingeniería" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nombre de la Tarea</label>
+          <input type="text" id="tarea-nombre" required placeholder="Ej. Validación de layout y flujos" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Fecha Inicio Base</label>
+            <input type="date" id="tarea-inicio" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Fecha Compromiso Base</label>
+            <input type="date" id="tarea-fin" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Depende de (Predecesora)</label>
+            <select id="tarea-dependencia" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="">-- Ninguna (Independiente) --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Estado General</label>
+            <select id="tarea-estado" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En Progreso</option>
+              <option value="completada">Completada</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Checklist Paso a Paso -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label class="block text-[11px] font-bold uppercase text-slate-600">Pasos / Checklist (Calcula el %)</label>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="input-nuevo-paso" placeholder="Añadir paso..." class="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarPasoModal();}">
+            <button type="button" onclick="agregarPasoModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">+ Paso</button>
+          </div>
+          <ul id="lista-pasos-modal" class="space-y-1.5 max-h-40 overflow-y-auto"></ul>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="cerrarModal()" class="px-4 py-2 text-xs text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-xs bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Guardar Tarea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
